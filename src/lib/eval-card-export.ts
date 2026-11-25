@@ -4,19 +4,20 @@
  * 与 fs:allow-write-file）；浏览器演示态退化为浏览器下载，方便 dev:web 预览。
  */
 import { isTauri } from "./env";
-import { htmlToPng } from "./html-to-png";
+import { htmlToPng, type PngViewport } from "./html-to-png";
 
 /**
- * 导出卡片 PNG，返回保存路径；用户在另存为对话框取消时返回空串。
- * @param html buildEvalCardHtml 产物（完整自包含 HTML）
- * @param defaultFileName 不含扩展名的默认文件名
+ * 通用 HTML → PNG → 保存编排（评价卡片 / 班级简报共用）。
+ * 桌面端走系统「另存为」对话框 + fs 写文件；浏览器演示态退化为下载。
  */
-export async function exportEvalCardHtml(
+export async function exportHtmlAsPng(
   html: string,
+  selector: string,
   defaultFileName: string,
-  scale = 2
+  scale = 2,
+  viewport?: PngViewport
 ): Promise<string> {
-  const blob = await htmlToPng(html, ".card", scale);
+  const blob = await htmlToPng(html, selector, scale, viewport);
 
   if (!isTauri()) {
     const url = URL.createObjectURL(blob);
@@ -37,4 +38,30 @@ export async function exportEvalCardHtml(
   if (!path) return "";
   await writeFile(path, new Uint8Array(await blob.arrayBuffer()));
   return path;
+}
+
+/**
+ * 导出评价卡片 PNG，返回保存路径；用户在另存为对话框取消时返回空串。
+ * @param html buildEvalCardHtml 产物（完整自包含 HTML）
+ * @param defaultFileName 不含扩展名的默认文件名
+ */
+export async function exportEvalCardHtml(
+  html: string,
+  defaultFileName: string,
+  scale = 2
+): Promise<string> {
+  return exportHtmlAsPng(html, ".card", defaultFileName, scale);
+}
+
+/** 导出班级简报 PNG（六种模板共用 .paper 根节点） */
+export async function exportClassReportHtml(
+  html: string,
+  defaultFileName: string,
+  reportWidth: number,
+  scale = 2
+): Promise<string> {
+  return exportHtmlAsPng(html, ".paper", defaultFileName, scale, {
+    width: reportWidth + 48,
+    height: 4400,
+  });
 }

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>对外版 D · 班级画报</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  :root {
+    --cream: #fffdf7;
+    --cream-2: #f7f1e5;
+    --ink: #2b2823;
+    --muted: #6f675d;
+    --weak: #9a9185;
+    --line: #e3dccd;
+    --forest: #2f5d50;
+    --forest-soft: #e8f0ea;
+    --terracotta: #c4633f;
+    --mustard: #d9a441;
+  }
+
+  body {
+    background: #e9e4dc;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper {
+    width: 880px;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    height: 440px;
+    overflow: hidden;
+    background: #d9a06b;
+  }
+
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(28, 20, 12, 0.02) 0%, rgba(28, 20, 12, 0.08) 42%, rgba(28, 20, 12, 0.72) 100%);
+  }
+
+  .hero-content {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 40px;
+    z-index: 2;
+    color: #fffdf8;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: rgba(255, 253, 248, 0.78);
+  }
+
+  .kicker::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: rgba(255, 253, 248, 0.7);
+  }
+
+  h1 {
+    margin: 14px 0 0;
+    font-family: "Songti SC", "Noto Serif SC", "STSong", serif;
+    font-size: 58px;
+    line-height: 1.08;
+    letter-spacing: 1.2px;
+    font-weight: 600;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .hero-sub {
+    max-width: 540px;
+    margin: 14px 0 0;
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(255, 253, 248, 0.82);
+  }
+
+  .issue {
+    position: absolute;
+    top: 34px;
+    right: 42px;
+    z-index: 2;
+    text-align: right;
+    color: rgba(255, 253, 248, 0.8);
+    font-size: 10px;
+    line-height: 1.7;
+    letter-spacing: 1.2px;
+  }
+
+  .issue b {
+    display: block;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 22px;
+    color: #fffdf8;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---------- intro ---------- */
+  .intro {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 44px;
+    padding: 40px 48px 34px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .intro p {
+    margin: 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 19px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  .intro p b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .keywords {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+  }
+
+  .keywords-label {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: var(--weak);
+  }
+
+  .keyword-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .keyword {
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--cream-2);
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 15px;
+    color: var(--forest);
+  }
+
+  /* ---------- stats ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 24px 48px;
+    background: var(--cream-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stat {
+    padding: 0 20px;
+    border-left: 1px solid var(--line);
+  }
+
+  .stat:first-child { border-left: 0; padding-left: 0; }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.7px;
+    color: var(--weak);
+  }
+
+  .stat-value {
+    margin-top: 6px;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 35px;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--forest);
+  }
+
+  .stat-value small {
+    margin-left: 2px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--weak);
+  }
+
+  .stat-note {
+    margin-top: 5px;
+    font-size: 10px;
+    color: var(--weak);
+  }
+
+  /* ---------- section ---------- */
+  .section {
+    padding: 34px 48px 0;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+
+  .section-head span {
+    font-size: 9.5px;
+    letter-spacing: 1.2px;
+    color: var(--weak);
+    text-transform: uppercase;
+  }
+
+  /* ---------- photos ---------- */
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-top: 16px;
+  }
+
+  figure {
+    margin: 0;
+    padding: 7px 7px 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 8px 24px -14px rgba(43, 40, 35, 0.32);
+  }
+
+  .photo-art {
+    display: block;
+    width: 100%;
+    height: 138px;
+    overflow: hidden;
+    background: var(--cream-2);
+  }
+
+  figcaption {
+    padding: 9px 3px 0;
+  }
+
+  figcaption b {
+    display: block;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  figcaption span {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.55;
+    color: var(--weak);
+  }
+
+  /* ---------- done ---------- */
+  .done-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px 28px;
+    margin-top: 16px;
+  }
+
+  .done-item {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 9px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .check {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--forest-soft);
+    color: var(--forest);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  /* ---------- quote ---------- */
+  .quote {
+    position: relative;
+    margin: 34px 48px 0;
+    padding: 28px 32px 26px;
+    background: var(--forest);
+    color: #f8f5ec;
+  }
+
+  .quote::before {
+    content: "“";
+    position: absolute;
+    top: 8px;
+    left: 20px;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 58px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.22);
+  }
+
+  .quote h3 {
+    position: relative;
+    margin: 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: rgba(248, 245, 236, 0.72);
+  }
+
+  .quote p {
+    position: relative;
+    margin: 10px 0 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 18px;
+    line-height: 1.9;
+    color: #f8f5ec;
+  }
+
+  .quote span {
+    position: relative;
+    display: block;
+    margin-top: 12px;
+    font-size: 10.5px;
+    color: rgba(248, 245, 236, 0.6);
+  }
+
+  /* ---------- goals ---------- */
+  .goals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding: 34px 48px 36px;
+  }
+
+  .goal {
+    padding-top: 11px;
+    border-top: 1px solid var(--line);
+  }
+
+  .goal-num {
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 13px;
+    color: var(--terracotta);
+  }
+
+  .goal b {
+    display: block;
+    margin-top: 7px;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 16px;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+
+  .goal p {
+    margin: 5px 0 0;
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--weak);
+  }
+
+  /* ---------- footer ---------- */
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 16px 48px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--cream-2);
+    font-size: 9.5px;
+    color: var(--weak);
+  }
+
+  .foot b { color: var(--muted); font-weight: 500; }
+
+  @media print {
+    .paper { width: 210mm; }
+    .hero { height: 110mm; }
+    .section, .quote, .goals, .intro { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="page">
+<main class="paper">
+  <header class="hero">
+    <svg class="hero-art" viewBox="0 0 880 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f4ddba"/>
+          <stop offset="55%" stop-color="#e2b184"/>
+          <stop offset="100%" stop-color="#c07a52"/>
+        </linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c9895e"/>
+          <stop offset="100%" stop-color="#9b5e3e"/>
+        </linearGradient>
+        <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff9e9"/>
+          <stop offset="100%" stop-color="#f6e3bd"/>
+        </linearGradient>
+      </defs>
+      <rect width="880" height="440" fill="url(#sky)"/>
+      <circle cx="700" cy="96" r="66" fill="#f8d88f" opacity="0.78"/>
+      <circle cx="700" cy="96" r="94" fill="#f8d88f" opacity="0.12"/>
+      <rect x="76" y="76" width="322" height="224" rx="10" fill="url(#window)" opacity="0.9"/>
+      <g stroke="#a87352" stroke-width="7" opacity="0.55">
+        <line x1="76" y1="188" x2="398" y2="188"/>
+        <line x1="237" y1="76" x2="237" y2="300"/>
+      </g>
+      <path d="M0 342 C 160 316, 300 356, 440 336 C 590 314, 720 350, 880 328 L 880 440 L 0 440 Z" fill="url(#floor)"/>
+      <g opacity="0.95">
+        <rect x="122" y="304" width="174" height="14" rx="3" fill="#b46b45"/>
+        <rect x="136" y="318" width="10" height="58" rx="2" fill="#8f5238"/>
+        <rect x="272" y="318" width="10" height="58" rx="2" fill="#8f5238"/>
+        <rect x="152" y="282" width="52" height="20" rx="2" fill="#2f5d50"/>
+        <rect x="208" y="286" width="38" height="16" rx="2" fill="#d9a441"/>
+        <rect x="252" y="280" width="24" height="22" rx="2" fill="#c4633f"/>
+      </g>
+      <g opacity="0.95">
+        <rect x="548" y="316" width="182" height="14" rx="3" fill="#a9613f"/>
+        <rect x="562" y="330" width="10" height="52" rx="2" fill="#7f4b35"/>
+        <rect x="704" y="330" width="10" height="52" rx="2" fill="#7f4b35"/>
+        <rect x="578" y="294" width="42" height="20" rx="2" fill="#e3c187"/>
+        <rect x="624" y="298" width="54" height="16" rx="2" fill="#2f5d50"/>
+      </g>
+      <g opacity="0.9">
+        <path d="M424 404 C 424 368, 444 350, 460 342 C 476 350, 496 368, 496 404 Z" fill="#4f7a5a"/>
+        <rect x="452" y="362" width="8" height="50" rx="3" fill="#3d5f47"/>
+        <path d="M460 360 C 432 334, 438 308, 460 296 C 482 308, 488 334, 460 360 Z" fill="#5d8a66"/>
+        <path d="M460 360 C 438 346, 428 326, 436 312 C 456 316, 464 338, 460 360 Z" fill="#76a07b" opacity="0.8"/>
+        <path d="M460 360 C 482 346, 492 326, 484 312 C 464 316, 456 338, 460 360 Z" fill="#76a07b" opacity="0.8"/>
+      </g>
+      <g opacity="0.5" stroke="#fff7e6" stroke-width="2" fill="none">
+        <path d="M110 58 C 150 42, 192 50, 220 38"/>
+        <path d="M816 178 C 790 196, 772 220, 764 246"/>
+      </g>
+    </svg>
+
+    <div class="issue">
+      <b>第 12 周</b>
+      2026 秋季学期<br />11.02 — 11.06
+    </div>
+
+    <div class="hero-content">
+      <div class="kicker">四年级(8)班 · 班级周报</div>
+      <h1>我们班的第 12 周</h1>
+      <p class="hero-sub">42 个孩子，一起把普通的一周过得有声有色。认真、合作、好奇，都在这一周里悄悄发生。</p>
+    </div>
+  </header>
+
+  <section class="intro">
+    <p>
+      这一周，我们一起完成了期中练习，把图书角重新整理了一遍，报名了秋季运动会，还在科学课上提出了 <b>18 个问题</b>。
+      比结果更珍贵的，是孩子们开始愿意一起把事情做好。
+    </p>
+    <div class="keywords">
+      <div class="keywords-label">THIS WEEK'S KEYWORDS</div>
+      <div class="keyword-row">
+        <span class="keyword">认真</span>
+        <span class="keyword">合作</span>
+        <span class="keyword">好奇</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">班级人数</div>
+      <div class="stat-value">42<small>人</small></div>
+      <div class="stat-note">男生 22 · 女生 20</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">出勤率</div>
+      <div class="stat-value">98.6<small>%</small></div>
+      <div class="stat-note">请假 2 人次</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">作业按时率</div>
+      <div class="stat-value">94.2<small>%</small></div>
+      <div class="stat-note">较上周略有波动</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">课堂参与面</div>
+      <div class="stat-value">86<small>%</small></div>
+      <div class="stat-note">36 / 42 人参与互动</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>班级闪光时刻</h2>
+      <span>MOMENTS OF THE WEEK</span>
+    </div>
+    <div class="photos">
+      <figure>
+        <svg class="photo-art" viewBox="0 0 240 138" aria-hidden="true">
+          <rect width="240" height="138" fill="#efe4d1"/>
+          <rect x="26" y="20" width="188" height="100" rx="4" fill="#d9c5a5"/>
+          <rect x="36" y="30" width="168" height="80" fill="#f8f1e3"/>
+          <g>
+            <rect x="46" y="46" width="12" height="50" fill="#2f5d50"/>
+            <rect x="60" y="54" width="10" height="42" fill="#c4633f"/>
+            <rect x="72" y="42" width="14" height="54" fill="#d9a441"/>
+            <rect x="88" y="58" width="9" height="38" fill="#6f8f7a"/>
+            <rect x="99" y="48" width="13" height="48" fill="#b46b45"/>
+            <rect x="114" y="56" width="10" height="40" fill="#2f5d50"/>
+            <rect x="126" y="44" width="12" height="52" fill="#d9a441"/>
+            <rect x="140" y="52" width="11" height="44" fill="#c4633f"/>
+            <rect x="153" y="60" width="9" height="36" fill="#6f8f7a"/>
+            <rect x="164" y="46" width="13" height="50" fill="#2f5d50"/>
+            <rect x="179" y="56" width="10" height="40" fill="#b46b45"/>
+          </g>
+          <rect x="36" y="98" width="168" height="12" fill="#c9b18e"/>
+        </svg>
+        <figcaption>
+          <b>图书角焕新</b>
+          <span>分组整理、贴标签，126 本课外书重新上架。</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <svg class="photo-art" viewBox="0 0 240 138" aria-hidden="true">
+          <rect width="240" height="138" fill="#e7eee6"/>
+          <rect x="22" y="102" width="196" height="18" rx="2" fill="#b9c9b5"/>
+          <g>
+            <path d="M74 104 L86 52 L98 104 Z" fill="#cfe3ea" stroke="#7fa3ab" stroke-width="2"/>
+            <path d="M86 92 L98 52 L110 92 Z" fill="#b9d9e4" stroke="#7fa3ab" stroke-width="2" opacity="0.85"/>
+            <rect x="76" y="98" width="56" height="10" rx="3" fill="#d9a441"/>
+            <circle cx="154" cy="76" r="18" fill="#f0c7a8" stroke="#c4633f" stroke-width="2"/>
+            <circle cx="176" cy="88" r="12" fill="#d9e8d6" stroke="#6f8f7a" stroke-width="2"/>
+            <circle cx="166" cy="42" r="5" fill="#fff" opacity="0.8"/>
+            <circle cx="148" cy="34" r="3" fill="#fff" opacity="0.7"/>
+            <circle cx="184" cy="30" r="4" fill="#fff" opacity="0.7"/>
+          </g>
+        </svg>
+        <figcaption>
+          <b>科学实验课</b>
+          <span>观察水的表面张力，问题墙上一共贴了 6 个好问题。</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <svg class="photo-art" viewBox="0 0 240 138" aria-hidden="true">
+          <rect width="240" height="138" fill="#f4e3c6"/>
+          <circle cx="188" cy="34" r="22" fill="#f0c26d"/>
+          <path d="M0 108 C 40 92, 84 112, 124 98 C 164 84, 204 104, 240 92 L 240 138 L 0 138 Z" fill="#9fbd8f"/>
+          <path d="M36 118 C 56 96, 76 88, 94 84" stroke="#7f9a70" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M94 84 L132 108 M94 84 L74 112" stroke="#c4633f" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="134" cy="110" r="7" fill="#2f5d50"/>
+          <circle cx="74" cy="114" r="7" fill="#2f5d50"/>
+          <path d="M160 118 C 176 96, 190 88, 204 84" stroke="#7f9a70" stroke-width="7" fill="none" stroke-linecap="round"/>
+        </svg>
+        <figcaption>
+          <b>秋季运动会报名</b>
+          <span>个人项目与集体项目全部报满，班级口号也定好了。</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>我们一起完成</h2>
+      <span>WE DID IT TOGETHER</span>
+    </div>
+    <div class="done-grid">
+      <div class="done-item"><span class="check">✓</span><span>完成期中练习，并做了一次班级复盘</span></div>
+      <div class="done-item"><span class="check">✓</span><span>整理班级图书角，126 本课外书重新上架</span></div>
+      <div class="done-item"><span class="check">✓</span><span>完成秋季运动会个人与集体项目报名</span></div>
+      <div class="done-item"><span class="check">✓</span><span>开展一次科学小实验，收集 18 个问题</span></div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <h3>老师想说</h3>
+    <p>这一周，孩子们在练习中学会了复盘，在图书角里学会了分享，在实验课上提出了很多好问题。比结果更珍贵的，是大家一起认真做事的过程。</p>
+    <span>李老师 · 四年级(8)班</span>
+  </section>
+
+  <section class="goals">
+    <div class="goal">
+      <div class="goal-num">01</div>
+      <b>每天课间先整理桌面</b>
+      <p>从一件小事开始，让教室保持清爽。</p>
+    </div>
+    <div class="goal">
+      <div class="goal-num">02</div>
+      <b>小组合作完成一次阅读分享</b>
+      <p>每个人都要说出自己的一个发现。</p>
+    </div>
+    <div class="goal">
+      <div class="goal-num">03</div>
+      <b>试着向同学提一个好问题</b>
+      <p>好奇不是打断，而是认真听完之后的追问。</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span><b>四年级(8)班 · 班级周报</b> · 第 12 周</span>
+    <span>仅展示班级集体信息 · 不含学生个人成绩与排名</span>
+  </footer>
+</main>
+<a class="back-link" href="index.html">← 返回索引</a>
+</body>
+</html>

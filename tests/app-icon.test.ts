@@ -34,7 +34,7 @@ const FIRST_BATCH = [
 ];
 
 /* 首批之后新增的图标：与首批分开维护，新增图标在此登记一行 */
-const LATER_BATCH = ["prompt", "card"];
+const LATER_BATCH = ["prompt", "card", "copy"];
 
 describe("AppIcon", () => {
   // console.warn 的监听逐用例还原，避免污染其它用例的输出

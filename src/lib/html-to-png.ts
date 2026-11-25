@@ -25,8 +25,19 @@ export function buildForeignObjectSvg(
   );
 }
 
-/** 把含 .card 的完整 HTML 光栅化为 PNG（默认 2 倍清晰度） */
-export async function htmlToPng(html: string, selector = ".card", scale = 2): Promise<Blob> {
+/** 导出光栅化时的 iframe 视口（默认值兼容评价卡片） */
+export interface PngViewport {
+  width: number;
+  height: number;
+}
+
+/** 把含 selector 元素的完整 HTML 光栅化为 PNG（默认 2 倍清晰度） */
+export async function htmlToPng(
+  html: string,
+  selector = ".card",
+  scale = 2,
+  viewport: PngViewport = { width: 760, height: 2200 }
+): Promise<Blob> {
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.setAttribute("tabindex", "-1");
@@ -34,8 +45,8 @@ export async function htmlToPng(html: string, selector = ".card", scale = 2): Pr
     position: "fixed",
     left: "-10000px",
     top: "0",
-    width: "760px",
-    height: "2200px",
+    width: `${viewport.width}px`,
+    height: `${viewport.height}px`,
     border: "0",
     opacity: "0",
   });

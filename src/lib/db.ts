@@ -66,9 +66,11 @@ export {
 export {
   addHomeworkRecord,
   listHomeworkRecords,
+  listHomeworkRecordsByClass,
   updateHomeworkRecord,
   deleteHomeworkRecord,
   type HomeworkQuery,
+  type ClassHomeworkRecord,
 } from "./db/homework";
 
 /* 评价报告存档 */

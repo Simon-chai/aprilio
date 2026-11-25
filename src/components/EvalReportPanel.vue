@@ -5,7 +5,10 @@ import { errorMessage } from "../lib/error-message";
  */
 import { computed, ref, watch } from "vue";
 import AppButton from "./ui/AppButton.vue";
+import AppIcon from "./ui/AppIcon.vue";
+import AppIconButton from "./ui/AppIconButton.vue";
 import { confirmAction } from "../composables/useConfirm";
+import { useToast } from "../composables/useToast";
 import {
   createEvalReport,
   deleteEvalReport,
@@ -45,6 +48,23 @@ const history = ref<StudentEvalReport[]>([]);
 const viewing = ref<StudentEvalReport | null>(null);
 
 const previewHtml = computed(() => renderMarkdown(viewing.value?.content_md ?? previewMd.value));
+
+const toast = useToast();
+const contentRef = ref<HTMLElement | null>(null);
+
+/** 复制全文：取预览区实际渲染文本（附短评语），与所见一致；根节点禁止选中，故走剪贴板 */
+async function onCopyAll() {
+  const el = contentRef.value;
+  const body = (el?.innerText ?? el?.textContent ?? "").trim();
+  if (!body) return;
+  const text = shortComment.value.trim() ? `${body}\n\n短评语：${shortComment.value.trim()}` : body;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("已复制报告全文");
+  } catch {
+    toast("复制失败，请手动选择文本复制", { tone: "error" });
+  }
+}
 
 function setMessage(text: string) {
   message.value = text;
@@ -244,11 +264,23 @@ function onPrint() {
           <AppButton :disabled="saving" data-test="save-report-btn" @click="onSave">存档</AppButton>
         </div>
       </div>
+      <!-- 正文放开选中（根节点 app-no-select 只管外壳），支持像普通网页一样拖选复制 -->
       <!-- eslint-disable-next-line vue/no-v-html -->
-      <div class="prose-sm mt-3 max-w-none text-caption text-ink" v-html="previewHtml" />
-      <p v-if="shortComment" class="mt-3 border-t border-divider pt-2 text-fine text-weak">
-        短评语：{{ shortComment }}
-      </p>
+      <div
+        ref="contentRef"
+        class="prose-sm mt-3 max-w-none select-text text-caption text-ink"
+        v-html="previewHtml"
+      />
+      <!-- 底栏：左侧短评语，右下角常显「复制全文」图标 -->
+      <div class="mt-3 flex items-end justify-between gap-3 border-t border-divider pt-2">
+        <p v-if="shortComment" class="min-w-0 select-text text-fine text-weak">
+          短评语：{{ shortComment }}
+        </p>
+        <span v-else />
+        <AppIconButton label="复制全文" data-test="copy-report-btn" @click="onCopyAll">
+          <AppIcon name="copy" />
+        </AppIconButton>
+      </div>
     </div>
 
     <div v-if="history.length" class="rounded-lg border border-hairline bg-canvas p-4">

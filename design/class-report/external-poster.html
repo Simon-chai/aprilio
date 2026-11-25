@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>对外版 E · 校园海报</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  :root {
+    --cream: #fbf7ea;
+    --ink: #171717;
+    --blue: #1f5fbf;
+    --yellow: #f2b705;
+    --coral: #e85d3f;
+    --green: #2f7d5b;
+    --muted: #5f5a50;
+    --line: #171717;
+  }
+
+  body {
+    background: #f2eee3;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper {
+    position: relative;
+    width: 880px;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    min-height: 360px;
+  }
+
+  .hero-left {
+    position: relative;
+    overflow: hidden;
+    padding: 34px 38px 30px;
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .hero-left::before {
+    content: "";
+    position: absolute;
+    right: -46px;
+    top: -54px;
+    width: 190px;
+    height: 190px;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+  }
+
+  .hero-left::after {
+    content: "";
+    position: absolute;
+    right: 54px;
+    bottom: 44px;
+    width: 18px;
+    height: 18px;
+    background: var(--yellow);
+    transform: rotate(20deg);
+  }
+
+  .topline {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .topline b { color: #fff; font-weight: 600; }
+
+  .week {
+    position: relative;
+    z-index: 1;
+    margin-top: 18px;
+    font-size: 166px;
+    line-height: 0.78;
+    font-weight: 900;
+    letter-spacing: -8px;
+  }
+
+  .week-label {
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .hero-left p {
+    position: relative;
+    z-index: 1;
+    max-width: 370px;
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 30px 34px 28px;
+    background: var(--yellow);
+  }
+
+  .hero-right::before {
+    content: "";
+    position: absolute;
+    left: 24px;
+    bottom: 22px;
+    width: 74px;
+    height: 74px;
+    border: 2px solid rgba(23, 23, 23, 0.22);
+    border-radius: 50%;
+  }
+
+  .class-mark {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .kids {
+    position: relative;
+    z-index: 1;
+    margin-top: 12px;
+    font-size: 92px;
+    line-height: 0.9;
+    font-weight: 900;
+    letter-spacing: -5px;
+  }
+
+  .kids span {
+    display: block;
+    margin-top: 4px;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-right p {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.65;
+    font-weight: 600;
+    color: rgba(23, 23, 23, 0.62);
+  }
+
+  /* ---------- title ---------- */
+  .title {
+    padding: 34px 44px 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 48px;
+    line-height: 1.12;
+    font-weight: 900;
+    letter-spacing: -1.6px;
+  }
+
+  h1 mark {
+    padding: 0 7px 3px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-weight: 900;
+  }
+
+  .title p {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  /* ---------- stats ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 26px 44px 0;
+  }
+
+  .stat {
+    padding: 14px 14px 13px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .stat:nth-child(1) { background: #e7f0fa; }
+  .stat:nth-child(2) { background: #fdf0d0; }
+  .stat:nth-child(3) { background: #e6f2ea; }
+  .stat:nth-child(4) { background: #fbe4dc; }
+
+  .stat-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+  }
+
+  .stat-value {
+    margin-top: 6px;
+    font-size: 38px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+  }
+
+  .stat-value small {
+    margin-left: 1px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .stat-note {
+    margin-top: 5px;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* ---------- keywords ---------- */
+  .keywords {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 26px 44px 0;
+  }
+
+  .keywords span:first-child {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+  }
+
+  .keyword {
+    padding: 8px 14px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .keyword:nth-child(2) { transform: rotate(-3deg); background: var(--yellow); }
+  .keyword:nth-child(3) { transform: rotate(2deg); background: #dcecf9; }
+  .keyword:nth-child(4) { transform: rotate(-1deg); background: #e6f2ea; }
+
+  /* ---------- photos ---------- */
+  .photos {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+    padding: 34px 44px 8px;
+  }
+
+  .polaroid {
+    position: relative;
+    width: 256px;
+    padding: 9px 9px 13px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 5px 5px 0 rgba(23, 23, 23, 0.16);
+  }
+
+  .polaroid:nth-child(1) { transform: rotate(-4deg); z-index: 1; }
+  .polaroid:nth-child(2) { transform: rotate(2.5deg) translateY(12px); z-index: 2; margin-left: -8px; }
+  .polaroid:nth-child(3) { transform: rotate(-1.5deg); z-index: 3; margin-left: -8px; }
+
+  .polaroid svg {
+    display: block;
+    width: 100%;
+    height: 150px;
+  }
+
+  .polaroid b {
+    display: block;
+    margin-top: 9px;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .polaroid span {
+    display: block;
+    margin-top: 4px;
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ---------- done ---------- */
+  .done {
+    padding: 28px 44px 0;
+  }
+
+  .done h2, .goals h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+
+  .done-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 22px;
+    margin-top: 14px;
+  }
+
+  .done-item {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 2px solid rgba(23, 23, 23, 0.12);
+    font-size: 12px;
+    line-height: 1.55;
+    font-weight: 600;
+  }
+
+  .check {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  /* ---------- quote ---------- */
+  .quote {
+    position: relative;
+    margin: 30px 44px 0;
+    padding: 22px 26px 22px;
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 5px 5px 0 var(--yellow);
+  }
+
+  .quote::after {
+    content: "";
+    position: absolute;
+    left: 44px;
+    bottom: -13px;
+    width: 22px;
+    height: 22px;
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    background: #fff;
+    transform: rotate(45deg);
+  }
+
+  .quote h3 {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+  }
+
+  .quote p {
+    margin: 9px 0 0;
+    font-size: 16px;
+    line-height: 1.8;
+    font-weight: 700;
+  }
+
+  .quote span {
+    display: block;
+    margin-top: 8px;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* ---------- goals ---------- */
+  .goals {
+    padding: 30px 44px 34px;
+  }
+
+  .goal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .goal {
+    padding: 14px 14px 13px;
+    border: 2px solid var(--ink);
+    background: #fff;
+  }
+
+  .goal:nth-child(1) { box-shadow: 4px 4px 0 var(--blue); }
+  .goal:nth-child(2) { box-shadow: 4px 4px 0 var(--coral); }
+  .goal:nth-child(3) { box-shadow: 4px 4px 0 var(--green); }
+
+  .goal-num {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--yellow);
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .goal b {
+    display: block;
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    font-weight: 900;
+  }
+
+  .goal p {
+    margin: 5px 0 0;
+    font-size: 9.5px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* ---------- footer ---------- */
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 13px 44px 16px;
+    border-top: 2px solid var(--ink);
+    background: var(--yellow);
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  .foot b { font-weight: 900; }
+
+  @media print {
+    .paper { width: 210mm; }
+    .hero { min-height: 95mm; }
+    .polaroid { box-shadow: none; }
+    .section, .done, .quote, .goals { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="page">
+<main class="paper">
+  <header class="hero">
+    <div class="hero-left">
+      <div class="topline"><span>APRILIO · CLASS WEEKLY</span><b>2026 秋</b></div>
+      <div class="week">12</div>
+      <div class="week-label">第 12 周 · 四(8)班</div>
+      <p>11 月 2 日–11 月 6 日。42 个孩子一起完成的一周：有练习，有整理，有实验，也有一点点进步。</p>
+    </div>
+    <div class="hero-right">
+      <div class="class-mark">四年级(8)班</div>
+      <div>
+        <div class="kids">42<span>个孩子，一起完成的一周</span></div>
+      </div>
+      <p>本周班级周报 · 只记录集体，不排名个人。</p>
+    </div>
+  </header>
+
+  <section class="title">
+    <h1>把普通的一周，<br />过得<mark>有声有色</mark>。</h1>
+    <p>这一周，我们一起完成了期中练习、图书角整理、运动会报名和一次科学小实验。</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">班级人数</div>
+      <div class="stat-value">42<small>人</small></div>
+      <div class="stat-note">男生 22 · 女生 20</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">出勤率</div>
+      <div class="stat-value">98.6<small>%</small></div>
+      <div class="stat-note">请假 2 人次</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">作业按时率</div>
+      <div class="stat-value">94.2<small>%</small></div>
+      <div class="stat-note">较上周略有波动</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">课堂参与面</div>
+      <div class="stat-value">86<small>%</small></div>
+      <div class="stat-note">36 / 42 人参与互动</div>
+    </div>
+  </section>
+
+  <section class="keywords">
+    <span>THIS WEEK</span>
+    <span class="keyword">认真</span>
+    <span class="keyword">合作</span>
+    <span class="keyword">好奇</span>
+  </section>
+
+  <section class="photos">
+    <div class="polaroid">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <rect width="240" height="150" fill="#efe4d1"/>
+        <rect x="24" y="22" width="192" height="108" rx="4" fill="#d9c5a5"/>
+        <rect x="34" y="32" width="172" height="88" fill="#f8f1e3"/>
+        <g>
+          <rect x="44" y="48" width="12" height="56" fill="#2f5d50"/>
+          <rect x="58" y="56" width="10" height="48" fill="#c4633f"/>
+          <rect x="70" y="44" width="14" height="60" fill="#d9a441"/>
+          <rect x="86" y="60" width="9" height="44" fill="#6f8f7a"/>
+          <rect x="97" y="50" width="13" height="54" fill="#b46b45"/>
+          <rect x="112" y="58" width="10" height="46" fill="#2f5d50"/>
+          <rect x="124" y="46" width="12" height="58" fill="#d9a441"/>
+          <rect x="138" y="54" width="11" height="50" fill="#c4633f"/>
+          <rect x="151" y="62" width="9" height="42" fill="#6f8f7a"/>
+          <rect x="162" y="48" width="13" height="56" fill="#2f5d50"/>
+          <rect x="177" y="58" width="10" height="46" fill="#b46b45"/>
+        </g>
+        <rect x="34" y="106" width="172" height="14" fill="#c9b18e"/>
+      </svg>
+      <b>图书角焕新</b>
+      <span>126 本课外书重新上架。</span>
+    </div>
+    <div class="polaroid">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <rect width="240" height="150" fill="#e7eee6"/>
+        <rect x="22" y="112" width="196" height="18" rx="2" fill="#b9c9b5"/>
+        <path d="M76 112 L88 54 L100 112 Z" fill="#cfe3ea" stroke="#7fa3ab" stroke-width="2"/>
+        <path d="M88 100 L100 54 L112 100 Z" fill="#b9d9e4" stroke="#7fa3ab" stroke-width="2" opacity="0.85"/>
+        <rect x="78" y="106" width="56" height="10" rx="3" fill="#d9a441"/>
+        <circle cx="156" cy="82" r="19" fill="#f0c7a8" stroke="#c4633f" stroke-width="2"/>
+        <circle cx="178" cy="96" r="13" fill="#d9e8d6" stroke="#6f8f7a" stroke-width="2"/>
+        <circle cx="168" cy="44" r="5" fill="#fff" opacity="0.85"/>
+        <circle cx="150" cy="36" r="3" fill="#fff" opacity="0.7"/>
+        <circle cx="186" cy="32" r="4" fill="#fff" opacity="0.7"/>
+      </svg>
+      <b>科学实验课</b>
+      <span>问题墙上贴了 6 个好问题。</span>
+    </div>
+    <div class="polaroid">
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <rect width="240" height="150" fill="#f4e3c6"/>
+        <circle cx="188" cy="38" r="24" fill="#f0c26d"/>
+        <path d="M0 116 C 40 100, 84 120, 124 106 C 164 92, 204 112, 240 100 L 240 150 L 0 150 Z" fill="#9fbd8f"/>
+        <path d="M36 128 C 56 104, 76 96, 94 92" stroke="#7f9a70" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M94 92 L132 116 M94 92 L74 120" stroke="#c4633f" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="134" cy="118" r="7" fill="#2f5d50"/>
+        <circle cx="74" cy="122" r="7" fill="#2f5d50"/>
+      </svg>
+      <b>运动会报名</b>
+      <span>个人项目与集体项目全部报满。</span>
+    </div>
+  </section>
+
+  <section class="done">
+    <h2>我们一起完成</h2>
+    <div class="done-grid">
+      <div class="done-item"><span class="check">✓</span><span>完成期中练习，并做了一次班级复盘</span></div>
+      <div class="done-item"><span class="check">✓</span><span>整理班级图书角，126 本课外书重新上架</span></div>
+      <div class="done-item"><span class="check">✓</span><span>完成秋季运动会个人与集体项目报名</span></div>
+      <div class="done-item"><span class="check">✓</span><span>开展一次科学小实验，收集 18 个问题</span></div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <h3>老师想说</h3>
+    <p>这一周，孩子们在练习中学会了复盘，在图书角里学会了分享，在实验课上提出了很多好问题。比结果更珍贵的，是大家一起认真做事的过程。</p>
+    <span>李老师 · 四年级(8)班</span>
+  </section>
+
+  <section class="goals">
+    <h2>下周小目标</h2>
+    <div class="goal-grid">
+      <div class="goal">
+        <div class="goal-num">01</div>
+        <b>每天课间先整理桌面</b>
+        <p>从一件小事开始，让教室保持清爽。</p>
+      </div>
+      <div class="goal">
+        <div class="goal-num">02</div>
+        <b>小组合作完成一次阅读分享</b>
+        <p>每个人都要说出自己的一个发现。</p>
+      </div>
+      <div class="goal">
+        <div class="goal-num">03</div>
+        <b>试着向同学提一个好问题</b>
+        <p>好奇不是打断，而是认真听完之后的追问。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span><b>四年级(8)班 · 班级周报</b> · 第 12 周</span>
+    <span>仅展示班级集体信息 · 不含个人成绩与排名</span>
+  </footer>
+</main>
+<a class="back-link" href="index.html">← 返回索引</a>
+</body>
+</html>

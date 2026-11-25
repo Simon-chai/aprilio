@@ -8,6 +8,7 @@ import ConfirmDialog from "../components/ui/ConfirmDialog.vue";
 import EmptyState from "../components/ui/EmptyState.vue";
 import ImageLightbox from "../components/ui/ImageLightbox.vue";
 import ClassFormDialog, { type ClassFormValue } from "../components/ClassFormDialog.vue";
+import ClassReportDialog from "../components/ClassReportDialog.vue";
 import StudentFormDialog from "../components/StudentFormDialog.vue";
 import ImportRosterDialog from "../components/ImportRosterDialog.vue";
 import ImportScoreDialog from "../components/ImportScoreDialog.vue";
@@ -59,6 +60,9 @@ const renameDialogOpen = ref(false);
 const renamingClassName = ref<string | null>(null);
 const deleteDialogOpen = ref(false);
 const deletingClassName = ref<string | null>(null);
+/** 班级简报：从班级卡片「更多操作」进入，对内/对外 × 三种风格 */
+const reportOpen = ref(false);
+const reportClassName = ref("");
 /** 列表筛选：在用班级 / 历史带过的班 */
 const classTab = ref<"active" | "archived">("active");
 
@@ -270,6 +274,12 @@ function closeDeleteDialog() {
   deletingClassName.value = null;
 }
 
+function openClassReport(name: string) {
+  reportClassName.value = name;
+  reportOpen.value = true;
+  closeCardMenu();
+}
+
 /** 删除班级进回收站；recreate 为 true 时一键删除并重建同名空班级 */
 async function handleDeleteClass(recreate: boolean) {
   const name = deletingClassName.value;
@@ -426,6 +436,15 @@ async function handleDeleteClass(recreate: boolean) {
                   class="absolute right-0 top-full z-30 mt-1.5 w-36 rounded-lg border border-hairline bg-canvas p-1.5 shadow-lg"
                 >
                   <button
+                    type="button"
+                    data-test="card-menu-report"
+                    class="inline-flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-caption text-muted transition-colors hover:bg-pearl hover:text-ink"
+                    @click.stop.prevent="openClassReport(g.name)"
+                  >
+                    <AppIcon name="card" :size="13" />
+                    班级简报
+                  </button>
+                  <button
                     v-if="!g.archived_at"
                     type="button"
                     data-test="card-menu-archive"
@@ -561,6 +580,12 @@ async function handleDeleteClass(recreate: boolean) {
       :initial-file-name="scoreHandoff?.fileName ?? ''"
       @close="closeScoreImport"
       @imported="onScoreImported"
+    />
+
+    <ClassReportDialog
+      :open="reportOpen"
+      :class-name="reportClassName"
+      @close="reportOpen = false"
     />
 
     <ClassFormDialog

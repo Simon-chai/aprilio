@@ -112,4 +112,10 @@ export const ICONS: Record<string, string> = {
   prompt:
     '<path d="M4.2 5.4h15.6a1.6 1.6 0 0 1 1.6 1.6v9.2a1.6 1.6 0 0 1-1.6 1.6H9l-4.4 3.4V7a1.6 1.6 0 0 1 1.6-1.6Z" stroke-width="1.8" />' +
     '<path d="M7.6 10h8.8M7.6 13.4h5.6" stroke-width="1.8" />',
+
+  /* 复制（前后两张错位稿纸）：现有代码无同款，按同风格手绘
+     （24 网格、细线条；前层完整圆角矩形，后层从左侧绕出顶部与左缘） */
+  copy:
+    '<rect x="9" y="9" width="12" height="12" rx="2" stroke-width="1.8" />' +
+    '<path d="M5 15H4.6A1.6 1.6 0 0 1 3 13.4V4.6A1.6 1.6 0 0 1 4.6 3h8.8A1.6 1.6 0 0 1 15 4.6V5" stroke-width="1.8" />',
 };

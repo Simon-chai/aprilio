@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>对外版 F · 致家长的一封信</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  :root {
+    --paper: #fcfcf8;
+    --bg: #e7eae4;
+    --ink: #2b2f2a;
+    --muted: #5f665f;
+    --weak: #969c94;
+    --line: #d9ded5;
+    --green: #2f5d50;
+    --green-soft: #e9f0ea;
+    --cream: #f5f3ec;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper {
+    width: 820px;
+    padding: 62px 72px 44px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  /* ---------- header ---------- */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .head-left {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    color: var(--weak);
+    text-transform: uppercase;
+  }
+
+  .head-left b {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 1.2px;
+  }
+
+  .head-right {
+    text-align: right;
+    font-size: 9.5px;
+    line-height: 1.7;
+    color: var(--weak);
+    letter-spacing: 0.6px;
+  }
+
+  .head-right b {
+    display: block;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  /* ---------- title ---------- */
+  h1 {
+    margin: 38px 0 0;
+    font-family: "Songti SC", "Noto Serif SC", "STSong", serif;
+    font-size: 42px;
+    line-height: 1.22;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    margin: 10px 0 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: var(--weak);
+  }
+
+  .rule {
+    width: 46px;
+    height: 2px;
+    margin-top: 22px;
+    background: var(--green);
+  }
+
+  /* ---------- body ---------- */
+  .letter {
+    margin-top: 26px;
+  }
+
+  .salutation {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--ink);
+    text-indent: 0 !important;
+  }
+
+  .letter p {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+    line-height: 2.05;
+    color: var(--muted);
+    text-align: justify;
+    text-indent: 2em;
+  }
+
+  .letter p.body-first::first-letter {
+    float: left;
+    margin: 4px 8px 0 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 46px;
+    line-height: 0.82;
+    color: var(--green);
+  }
+
+  .letter b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---------- stats band ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 26px 0 6px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stat {
+    padding: 0 18px;
+    border-left: 1px solid var(--line);
+  }
+
+  .stat:first-child { border-left: 0; padding-left: 0; }
+
+  .stat-label {
+    font-size: 9.5px;
+    letter-spacing: 0.6px;
+    color: var(--weak);
+  }
+
+  .stat-value {
+    margin-top: 6px;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 29px;
+    line-height: 1;
+    color: var(--green);
+  }
+
+  .stat-value small {
+    margin-left: 1px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 11px;
+    color: var(--weak);
+  }
+
+  .stat-note {
+    margin-top: 5px;
+    font-size: 9.5px;
+    color: var(--weak);
+  }
+
+  /* ---------- moments ---------- */
+  .section {
+    margin-top: 30px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .section-head span {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    color: var(--weak);
+    text-transform: uppercase;
+  }
+
+  .moments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 14px;
+  }
+
+  .moment {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .moment-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--green);
+  }
+
+  .moment-icon svg { width: 14px; height: 14px; }
+
+  .moment b {
+    display: block;
+    margin-top: 9px;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .moment p {
+    margin: 5px 0 0;
+    font-size: 10.5px;
+    line-height: 1.7;
+    color: var(--weak);
+  }
+
+  /* ---------- quote ---------- */
+  .quote {
+    margin-top: 30px;
+    padding: 18px 22px 18px 24px;
+    border-left: 3px solid var(--green);
+    background: var(--green-soft);
+  }
+
+  .quote h3 {
+    margin: 0;
+    font-size: 9.5px;
+    letter-spacing: 1.4px;
+    color: var(--green);
+  }
+
+  .quote p {
+    margin: 8px 0 0;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--ink);
+  }
+
+  /* ---------- goals ---------- */
+  .goals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 14px;
+  }
+
+  .goal {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+  }
+
+  .goal-dot {
+    width: 9px;
+    height: 9px;
+    margin-top: 5px;
+    border: 1.5px solid var(--green);
+    border-radius: 50%;
+  }
+
+  .goal b {
+    display: block;
+    font-size: 11.5px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+
+  .goal p {
+    margin: 4px 0 0;
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--weak);
+  }
+
+  /* ---------- signature ---------- */
+  .sign {
+    margin-top: 34px;
+    text-align: right;
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 17px;
+    color: var(--ink);
+  }
+
+  .sign span {
+    display: block;
+    margin-top: 4px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 9.5px;
+    color: var(--weak);
+  }
+
+  /* ---------- footer ---------- */
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 9px;
+    color: var(--weak);
+  }
+
+  .foot b { color: var(--muted); font-weight: 500; }
+
+  @media print {
+    .paper {
+      width: 210mm;
+      padding: 18mm;
+      border: 0;
+    }
+
+    .section, .quote, .stats { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="page">
+<main class="paper">
+  <header class="head">
+    <div class="head-left">
+      <b>四年级(8)班 · 班级周报</b>
+      A LETTER TO PARENTS
+    </div>
+    <div class="head-right">
+      <b>第 12 期</b>
+      2026 年 11 月 6 日
+    </div>
+  </header>
+
+  <h1>这一周，<br />我们一起走过</h1>
+  <p class="subtitle">写给家长朋友们的一封信</p>
+  <div class="rule"></div>
+
+  <section class="letter">
+    <p class="salutation">亲爱的家长朋友们：</p>
+    <p class="body-first">
+      展信好。这一周，班级里发生了很多普通但值得记住的小事。我们一起完成了期中练习，把图书角重新整理了一遍，
+      报名了秋季运动会，还在科学课上提出了 <b>18 个问题</b>。孩子们在练习中学会了复盘，在整理图书时学会了分享，
+      在实验课上学会了认真听完别人的想法。
+    </p>
+    <p>
+      这一周，全班 <b>42 名孩子</b>，出勤率 <b>98.6%</b>，作业按时率 <b>94.2%</b>，
+      课堂参与面达到 <b>86%</b>。数字只是线索，不是结论。我们更在意的是，孩子有没有在某一刻真正投入，
+      有没有愿意再试一次，有没有学会和同伴一起把事情做完。
+    </p>
+    <p>
+      下周，我们会把节奏放慢一点：把错题讲透，把图书角的书真正读起来，也把运动会前的练习安排得更从容。
+      如果您在家发现孩子对某一件事特别有兴趣，欢迎告诉我们，我们会试着把它带进班级。
+    </p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">班级人数</div>
+      <div class="stat-value">42<small>人</small></div>
+      <div class="stat-note">男生 22 · 女生 20</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">出勤率</div>
+      <div class="stat-value">98.6<small>%</small></div>
+      <div class="stat-note">请假 2 人次</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">作业按时率</div>
+      <div class="stat-value">94.2<small>%</small></div>
+      <div class="stat-note">较上周略有波动</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">课堂参与面</div>
+      <div class="stat-value">86<small>%</small></div>
+      <div class="stat-note">36 / 42 人参与互动</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>班级闪光时刻</h2>
+      <span>MOMENTS</span>
+    </div>
+    <div class="moments">
+      <div class="moment">
+        <div class="moment-icon">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3.2 2.8h9.6v10.4H3.2z" stroke="currentColor" stroke-width="1.2"/><path d="M5.2 5.6h5.6M5.2 8h5.6M5.2 10.4h3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <b>期中练习之后</b>
+        <p>我们没有急着看分数，先一起复盘了“哪里可以再做得好一点”。</p>
+      </div>
+      <div class="moment">
+        <div class="moment-icon">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4.2 2.4h7.6v11.2H4.2z" stroke="currentColor" stroke-width="1.2"/><path d="M5.8 5.2h4.4M5.8 8h4.4M5.8 10.8h2.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <b>图书角焕新</b>
+        <p>分组整理、贴标签，126 本课外书重新上架，借阅规则也一起定了。</p>
+      </div>
+      <div class="moment">
+        <div class="moment-icon">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M5.2 2.8v5.4a2.8 2.8 0 0 0 5.6 0V2.8" stroke="currentColor" stroke-width="1.2"/><path d="M5.2 2.8h5.6M6.8 13.2h2.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <b>科学实验课</b>
+        <p>观察水的表面张力，问题墙上贴了 6 个好问题，等待下周继续研究。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <h3>老师想说</h3>
+    <p>比结果更珍贵的，是孩子们开始愿意一起把事情做好。谢谢您在家里的耐心陪伴，也欢迎随时和我聊聊孩子最近的状态。</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>下周小目标</h2>
+      <span>NEXT WEEK</span>
+    </div>
+    <div class="goals">
+      <div class="goal">
+        <span class="goal-dot"></span>
+        <div>
+          <b>每天课间先整理桌面</b>
+          <p>从一件小事开始，让教室保持清爽。</p>
+        </div>
+      </div>
+      <div class="goal">
+        <span class="goal-dot"></span>
+        <div>
+          <b>小组合作完成一次阅读分享</b>
+          <p>每个人都要说出自己的一个发现。</p>
+        </div>
+      </div>
+      <div class="goal">
+        <span class="goal-dot"></span>
+        <div>
+          <b>试着向同学提一个好问题</b>
+          <p>好奇不是打断，而是认真听完之后的追问。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sign">
+    李老师
+    <span>四年级(8)班 · 2026 年 11 月 6 日</span>
+  </div>
+
+  <footer class="foot">
+    <span><b>四年级(8)班 · 班级周报</b> · 第 12 期</span>
+    <span>仅展示班级集体信息 · 不含学生个人成绩与排名</span>
+  </footer>
+</main>
+<a class="back-link" href="index.html">← 返回索引</a>
+</body>
+</html>

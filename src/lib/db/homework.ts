@@ -71,6 +71,57 @@ export interface HomeworkQuery {
   limit?: number;
 }
 
+/** 班级作业记录（联学生姓名，班级简报用） */
+export interface ClassHomeworkRecord extends StudentHomeworkRecord {
+  student_name: string;
+}
+
+/** 按班级查作业记录（日期倒序，默认 500 条） */
+export async function listHomeworkRecordsByClass(
+  className: string,
+  query: HomeworkQuery = {}
+): Promise<ClassHomeworkRecord[]> {
+  const limit = query.limit && query.limit > 0 ? Math.min(Math.floor(query.limit), 1000) : 500;
+  const subject = (query.subject ?? "").trim();
+  if (!isTauri()) {
+    const store = mem();
+    const classStudents = store.students.filter((s) => s.grade_class === className);
+    const studentMap = new Map(classStudents.map((s) => [s.id, s]));
+    return store.homeworks
+      .filter((r) => studentMap.has(r.student_id))
+      .filter((r) => (!query.start || r.homework_date >= query.start) && (!query.end || r.homework_date <= query.end))
+      .filter((r) => (!subject || r.subject === subject))
+      .map((r) => ({ ...r, student_name: studentMap.get(r.student_id)?.name ?? "" }))
+      .sort((a, b) => (a.homework_date < b.homework_date ? 1 : -1) || b.id - a.id)
+      .slice(0, limit);
+  }
+  const db = await getDb();
+  const conditions = ["s.grade_class = ?"];
+  const params: unknown[] = [className];
+  if (query.start) {
+    conditions.push("r.homework_date >= ?");
+    params.push(query.start);
+  }
+  if (query.end) {
+    conditions.push("r.homework_date <= ?");
+    params.push(query.end);
+  }
+  if (subject) {
+    conditions.push("r.subject = ?");
+    params.push(subject);
+  }
+  params.push(limit);
+  return db.select<ClassHomeworkRecord[]>(
+    `SELECT r.*, s.name AS student_name
+       FROM student_homework_records r
+       INNER JOIN students s ON r.student_id = s.id
+      WHERE ${conditions.join(" AND ")}
+      ORDER BY r.homework_date DESC, r.id DESC
+      LIMIT ?`,
+    params
+  );
+}
+
 /** 按学生查作业记录（日期倒序，默认 200 条） */
 export async function listHomeworkRecords(
   studentId: number,

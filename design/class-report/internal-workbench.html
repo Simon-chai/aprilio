@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>对内版 A · 一周数据工作台</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  :root {
+    --ink: #1d1d1f;
+    --muted: #4b4b4f;
+    --weak: #7a7a7a;
+    --faint: #cccccc;
+    --line: #e0e0e0;
+    --divider: #f0f0f0;
+    --blue: #0066cc;
+    --blue-focus: #0071e3;
+    --blue-soft: #eaf3fc;
+    --green: #248a3d;
+    --green-soft: #e8f5e9;
+    --orange: #d97706;
+    --orange-soft: #fff3e0;
+    --red: #d70015;
+    --red-soft: #fdeef0;
+    --paper: #ffffff;
+    --bg: #f5f5f7;
+    --ai: #6d28d9;
+    --ai-soft: #f5f1ff;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper {
+    width: 1020px;
+    padding: 52px 56px 38px;
+    border: 1px solid var(--line);
+  }
+
+  /* ---------- header ---------- */
+  .report-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--weak);
+    letter-spacing: 0.5px;
+  }
+
+  .brand-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+
+  h1 {
+    margin: 12px 0 0;
+    font-size: 34px;
+    line-height: 1.18;
+    letter-spacing: -0.75px;
+    font-weight: 650;
+  }
+
+  .sub {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--weak);
+  }
+
+  .sub b {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .private {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    padding: 7px 11px;
+    border: 1px solid #cfe3f8;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  .private svg { width: 12px; height: 12px; }
+
+  /* ---------- metrics ---------- */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .metric {
+    position: relative;
+    overflow: hidden;
+    padding: 14px 14px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+  }
+
+  .metric::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, #0066cc, #0091ff);
+  }
+
+  .metric.green::before { background: linear-gradient(90deg, #248a3d, #4ec26f); }
+  .metric.orange::before { background: linear-gradient(90deg, #d97706, #f0a63e); }
+  .metric.red::before { background: linear-gradient(90deg, #d70015, #ff5a5f); }
+
+  .metric-label {
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--weak);
+    letter-spacing: 0.1px;
+  }
+
+  .metric-value {
+    margin-top: 7px;
+    font-size: 27px;
+    line-height: 1;
+    font-weight: 650;
+    letter-spacing: -0.7px;
+  }
+
+  .metric-value small {
+    margin-left: 1px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--weak);
+  }
+
+  .metric-foot {
+    margin-top: 7px;
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--weak);
+  }
+
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .flat { color: var(--weak); }
+
+  /* ---------- cards ---------- */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper);
+    padding: 20px 20px 18px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .card-head h2 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.25px;
+  }
+
+  .card-head p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: var(--weak);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .chip.ai {
+    background: var(--ai-soft);
+    color: var(--ai);
+  }
+
+  /* ---------- academic ---------- */
+  .subject-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 54px 62px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+  }
+
+  .subject-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #f0f0f0;
+  }
+
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  .subject-score {
+    font-size: 13px;
+    font-weight: 650;
+    text-align: right;
+  }
+
+  .subject-delta {
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .dist {
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px dashed var(--divider);
+  }
+
+  .dist-title {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--weak);
+  }
+
+  .dist-bars {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    gap: 8px;
+    height: 58px;
+    margin-top: 8px;
+  }
+
+  .dist-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .dist-col i {
+    width: 100%;
+    max-width: 42px;
+    border-radius: 4px 4px 2px 2px;
+    background: var(--blue-soft);
+    border: 1px solid #cfe3f8;
+  }
+
+  .dist-col:nth-child(1) i { background: #eaf3fc; }
+  .dist-col:nth-child(2) i { background: #d7eafb; }
+  .dist-col:nth-child(3) i { background: #b9d9f6; }
+  .dist-col:nth-child(4) i { background: #8dc0ef; }
+  .dist-col:nth-child(5) i { background: #5aa4e6; }
+
+  .dist-col span {
+    font-size: 9.5px;
+    color: var(--weak);
+    white-space: nowrap;
+  }
+
+  /* ---------- trend chart ---------- */
+  .trend {
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px dashed var(--divider);
+  }
+
+  .trend-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--weak);
+  }
+
+  .legend {
+    display: flex;
+    gap: 12px;
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .legend i {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+  }
+
+  .chart {
+    display: block;
+    width: 100%;
+    height: 134px;
+    margin-top: 6px;
+  }
+
+  /* ---------- attention ---------- */
+  .attn-list {
+    display: grid;
+    gap: 0;
+  }
+
+  .attn {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .attn:last-child { border-bottom: 0; padding-bottom: 2px; }
+
+  .level {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 22px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .level.l2 { background: var(--orange-soft); color: var(--orange); }
+  .level.l1 { background: var(--blue-soft); color: var(--blue); }
+
+  .attn-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+  }
+
+  .attn-name em {
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--weak);
+  }
+
+  .attn-reason {
+    margin-top: 3px;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .attn-action {
+    margin-top: 4px;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--weak);
+  }
+
+  .attn-action b {
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  /* ---------- honors ---------- */
+  .honors {
+    margin-top: 18px;
+  }
+
+  .honor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .honor {
+    padding: 12px 13px;
+    border: 1px solid var(--divider);
+    border-radius: 12px;
+    background: #fcfcfd;
+  }
+
+  .honor-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--muted);
+  }
+
+  .honor-title svg {
+    width: 13px;
+    height: 13px;
+    color: var(--orange);
+  }
+
+  .honor-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 11.5px;
+  }
+
+  .honor-row span:first-child {
+    font-weight: 600;
+  }
+
+  .honor-row span:last-child {
+    font-size: 10px;
+    color: var(--weak);
+    white-space: nowrap;
+  }
+
+  /* ---------- ledger ---------- */
+  .ledger {
+    margin-top: 18px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--line);
+    color: var(--weak);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th.num, td.num {
+    text-align: right;
+  }
+
+  td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--divider);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  .name-cell {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pill.ok { background: var(--green-soft); color: var(--green); }
+  .pill.watch { background: var(--orange-soft); color: var(--orange); }
+  .pill.risk { background: var(--red-soft); color: var(--red); }
+  .pill.none { background: #f4f4f5; color: var(--weak); }
+
+  .ledger-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 9px;
+    font-size: 10px;
+    color: var(--weak);
+  }
+
+  /* ---------- next ---------- */
+  .next {
+    margin-top: 18px;
+  }
+
+  .next-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .next-item {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 9px;
+    padding: 12px 13px;
+    border: 1px solid var(--divider);
+    border-radius: 12px;
+    background: #fcfcfd;
+  }
+
+  .next-num {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .next-item b {
+    display: block;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .next-item p {
+    margin: 4px 0 0;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: var(--weak);
+  }
+
+  /* ---------- footer ---------- */
+  .report-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--weak);
+  }
+
+  .report-foot b { color: var(--muted); font-weight: 600; }
+
+  @media print {
+    .paper {
+      width: 210mm;
+      padding: 12mm;
+      border: 0;
+    }
+
+    .card, .metric, .honor, .next-item {
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body class="page">
+<main class="paper">
+  <header class="report-head">
+    <div>
+      <div class="brand"><span class="brand-dot"></span> APRILIO · 班级简报 · 第 12 周</div>
+      <h1>四年级(8)班 · 一周数据工作台</h1>
+      <p class="sub">
+        2026 秋季学期 · 11 月 2 日–11 月 6 日 · <b>42 名学生</b> · 班主任 李老师 · 生成于 11 月 6 日 18:40
+      </p>
+    </div>
+    <div class="private">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M5.4 7V5.3a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      仅教师本人可见
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric green">
+      <div class="metric-label">出勤率</div>
+      <div class="metric-value">98.6<small>%</small></div>
+      <div class="metric-foot"><span class="up">+0.4%</span> · 请假 2 人次</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">作业按时率</div>
+      <div class="metric-value">94.2<small>%</small></div>
+      <div class="metric-foot"><span class="down">-1.1%</span> · 缺交 7 人次</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">课堂参与面</div>
+      <div class="metric-value">86<small>%</small></div>
+      <div class="metric-foot"><span class="up">+3.0%</span> · 36 / 42 人</div>
+    </div>
+    <div class="metric green">
+      <div class="metric-label">表扬记录</div>
+      <div class="metric-value">57<small>条</small></div>
+      <div class="metric-foot"><span class="up">+12</span> · 较上周</div>
+    </div>
+    <div class="metric orange">
+      <div class="metric-label">待改进</div>
+      <div class="metric-value">9<small>条</small></div>
+      <div class="metric-foot"><span class="up">-3</span> · 较上周</div>
+    </div>
+    <div class="metric red">
+      <div class="metric-label">重点关注</div>
+      <div class="metric-value">4<small>人</small></div>
+      <div class="metric-foot">L2 2 人 · L1 2 人</div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2>学业概览 · 期中练习</h2>
+          <p>班级均分 / 及格率 / 优秀率，与上一次单元练习对比</p>
+        </div>
+        <span class="chip">三科</span>
+      </div>
+
+      <div class="subject-row">
+        <span class="subject-name">语文</span>
+        <div class="bar"><i style="width:88.6%;background:linear-gradient(90deg,#0066cc,#4da5ff)"></i></div>
+        <span class="subject-score">88.6</span>
+        <span class="subject-delta up">+1.8</span>
+      </div>
+      <div class="subject-row">
+        <span class="subject-name">数学</span>
+        <div class="bar"><i style="width:91.2%;background:linear-gradient(90deg,#248a3d,#4ec26f)"></i></div>
+        <span class="subject-score">91.2</span>
+        <span class="subject-delta up">+0.6</span>
+      </div>
+      <div class="subject-row">
+        <span class="subject-name">英语</span>
+        <div class="bar"><i style="width:86.4%;background:linear-gradient(90deg,#d97706,#f0a63e)"></i></div>
+        <span class="subject-score">86.4</span>
+        <span class="subject-delta down">-1.2</span>
+      </div>
+
+      <div class="dist">
+        <div class="dist-title"><span>分数段分布</span><span>及格率 100% · 优秀率 62%</span></div>
+        <div class="dist-bars">
+          <div class="dist-col"><i style="height:42%"></i><span>90–100</span></div>
+          <div class="dist-col"><i style="height:74%"></i><span>80–89</span></div>
+          <div class="dist-col"><i style="height:52%"></i><span>70–79</span></div>
+          <div class="dist-col"><i style="height:20%"></i><span>60–69</span></div>
+          <div class="dist-col"><i style="height:6%"></i><span>&lt;60</span></div>
+        </div>
+      </div>
+
+      <div class="trend">
+        <div class="trend-top">
+          <span>班级均分走势</span>
+          <div class="legend">
+            <span><i style="background:#0066cc"></i>语文</span>
+            <span><i style="background:#248a3d"></i>数学</span>
+            <span><i style="background:#d97706"></i>英语</span>
+          </div>
+        </div>
+        <svg class="chart" viewBox="0 0 560 134" role="img" aria-label="语文数学英语四次考试均分走势">
+          <g stroke="#f0f0f0" stroke-width="1">
+            <line x1="36" y1="18" x2="540" y2="18"/>
+            <line x1="36" y1="48" x2="540" y2="48"/>
+            <line x1="36" y1="78" x2="540" y2="78"/>
+            <line x1="36" y1="108" x2="540" y2="108"/>
+          </g>
+          <g fill="#a1a1a6" font-size="9" text-anchor="end">
+            <text x="28" y="21">95</text>
+            <text x="28" y="51">90</text>
+            <text x="28" y="81">85</text>
+            <text x="28" y="111">80</text>
+          </g>
+          <g fill="#a1a1a6" font-size="9" text-anchor="middle">
+            <text x="86" y="126">单元一</text>
+            <text x="222" y="126">单元二</text>
+            <text x="358" y="126">月考</text>
+            <text x="494" y="126">期中</text>
+          </g>
+          <polyline points="86,54 222,48 358,42 494,36" fill="none" stroke="#0066cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="86,66 222,60 358,54 494,48" fill="none" stroke="#248a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="86,72 222,60 358,57 494,63" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#fff" stroke="#0066cc" stroke-width="1.8">
+            <circle cx="86" cy="54" r="3.2"/><circle cx="222" cy="48" r="3.2"/><circle cx="358" cy="42" r="3.2"/><circle cx="494" cy="36" r="3.2"/>
+          </g>
+          <g fill="#fff" stroke="#248a3d" stroke-width="1.8">
+            <circle cx="86" cy="66" r="3.2"/><circle cx="222" cy="60" r="3.2"/><circle cx="358" cy="54" r="3.2"/><circle cx="494" cy="48" r="3.2"/>
+          </g>
+          <g fill="#fff" stroke="#d97706" stroke-width="1.8">
+            <circle cx="86" cy="72" r="3.2"/><circle cx="222" cy="60" r="3.2"/><circle cx="358" cy="57" r="3.2"/><circle cx="494" cy="63" r="3.2"/>
+          </g>
+        </svg>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2>重点关注</h2>
+          <p>综合成绩、作业、表现与课堂参与</p>
+        </div>
+        <span class="chip">4 人</span>
+      </div>
+
+      <div class="attn-list">
+        <div class="attn">
+          <span class="level l2">L2</span>
+          <div>
+            <div class="attn-name">林一诺 <em>数学 · 作业</em></div>
+            <div class="attn-reason">数学连续两次下滑（-8.5），作业迟交 2 次。</div>
+            <div class="attn-action"><b>建议</b> 课后 10 分钟错题面批，并与家长同步本周计划。</div>
+          </div>
+        </div>
+        <div class="attn">
+          <span class="level l2">L2</span>
+          <div>
+            <div class="attn-name">周子涵 <em>表现 · 参与</em></div>
+            <div class="attn-reason">近两周待改进 3 次，课堂参与从 7 次降到 3 次。</div>
+            <div class="attn-action"><b>建议</b> 安排一次谈心，给一个小组发言角色。</div>
+          </div>
+        </div>
+        <div class="attn">
+          <span class="level l1">L1</span>
+          <div>
+            <div class="attn-name">陈宇航 <em>英语 · 作业</em></div>
+            <div class="attn-reason">英语作业缺交 2 次，最近一次听写未订正。</div>
+            <div class="attn-action"><b>建议</b> 作业提醒 + 同桌互助，周五检查订正。</div>
+          </div>
+        </div>
+        <div class="attn">
+          <span class="level l1">L1</span>
+          <div>
+            <div class="attn-name">许安然 <em>课堂沉默</em></div>
+            <div class="attn-reason">连续 6 天无课堂互动记录，点名未覆盖。</div>
+            <div class="attn-action"><b>建议</b> 下周优先提问，先给一个低门槛问题。</div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="card honors">
+    <div class="card-head">
+      <div>
+        <h2>本周光荣榜</h2>
+        <p>按行为记录与学业进退步自动聚合，仅教师可见</p>
+      </div>
+      <span class="chip">第 12 周</span>
+    </div>
+    <div class="honor-grid">
+      <div class="honor">
+        <div class="honor-title">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          学习进步
+        </div>
+        <div class="honor-row"><span>王梓萱</span><span>+6.5 分</span></div>
+        <div class="honor-row"><span>刘浩然</span><span>+5.0 分</span></div>
+        <div class="honor-row"><span>赵可欣</span><span>+4.5 分</span></div>
+      </div>
+      <div class="honor">
+        <div class="honor-title">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3.2 2.8h9.6v10.4H3.2z" stroke="currentColor" stroke-width="1.2"/><path d="M5.2 5.6h5.6M5.2 8h5.6M5.2 10.4h3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          作业认真
+        </div>
+        <div class="honor-row"><span>苏念</span><span>12 / 12</span></div>
+        <div class="honor-row"><span>陈思远</span><span>12 / 12</span></div>
+        <div class="honor-row"><span>李欣怡</span><span>12 / 12</span></div>
+      </div>
+      <div class="honor">
+        <div class="honor-title">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.2v11.6M2.2 8h11.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.2"/></svg>
+          课堂参与
+        </div>
+        <div class="honor-row"><span>张一鸣</span><span>9 次</span></div>
+        <div class="honor-row"><span>王梓萱</span><span>8 次</span></div>
+        <div class="honor-row"><span>郑小雨</span><span>7 次</span></div>
+      </div>
+      <div class="honor">
+        <div class="honor-title">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 13.2s-5.2-3.1-5.2-6.4A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.2 2.1c0 3.3-5.2 6.4-5.2 6.4Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          劳动积极
+        </div>
+        <div class="honor-row"><span>郑小雨</span><span>3 次</span></div>
+        <div class="honor-row"><span>苏念</span><span>2 次</span></div>
+        <div class="honor-row"><span>刘浩然</span><span>2 次</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card ledger">
+    <div class="card-head">
+      <div>
+        <h2>学生明细</h2>
+        <p>按总分排序，展示本周关键数据；完整 42 人名单在应用内查看</p>
+      </div>
+      <span class="chip">前 10 人</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>姓名</th>
+          <th class="num">总分</th>
+          <th class="num">较上次</th>
+          <th class="num">作业</th>
+          <th class="num">表扬</th>
+          <th class="num">待改进</th>
+          <th class="num">课堂参与</th>
+          <th>关注</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="name-cell">王梓萱</td><td class="num">278</td><td class="num up">+6.5</td><td class="num">12/12</td><td class="num">6</td><td class="num">0</td><td class="num">8 次</td><td><span class="pill ok">正常</span></td></tr>
+        <tr><td class="name-cell">刘浩然</td><td class="num">271</td><td class="num up">+5.0</td><td class="num">11/12</td><td class="num">4</td><td class="num">0</td><td class="num">6 次</td><td><span class="pill ok">正常</span></td></tr>
+        <tr><td class="name-cell">赵可欣</td><td class="num">268</td><td class="num up">+4.5</td><td class="num">12/12</td><td class="num">5</td><td class="num">0</td><td class="num">5 次</td><td><span class="pill ok">正常</span></td></tr>
+        <tr><td class="name-cell">苏念</td><td class="num">265</td><td class="num up">+2.0</td><td class="num">12/12</td><td class="num">4</td><td class="num">0</td><td class="num">4 次</td><td><span class="pill ok">正常</span></td></tr>
+        <tr><td class="name-cell">张一鸣</td><td class="num">263</td><td class="num up">+1.5</td><td class="num">10/12</td><td class="num">5</td><td class="num">0</td><td class="num">9 次</td><td><span class="pill ok">正常</span></td></tr>
+        <tr><td class="name-cell">陈思远</td><td class="num">259</td><td class="num down">-1.0</td><td class="num">12/12</td><td class="num">3</td><td class="num">1</td><td class="num">5 次</td><td><span class="pill ok">正常</span></td></tr>
+        <tr><td class="name-cell">郑小雨</td><td class="num">257</td><td class="num flat">0.0</td><td class="num">11/12</td><td class="num">4</td><td class="num">0</td><td class="num">7 次</td><td><span class="pill ok">正常</span></td></tr>
+        <tr><td class="name-cell">周子涵</td><td class="num">254</td><td class="num down">-3.5</td><td class="num">10/12</td><td class="num">2</td><td class="num">3</td><td class="num">3 次</td><td><span class="pill watch">L2</span></td></tr>
+        <tr><td class="name-cell">陈宇航</td><td class="num">250</td><td class="num down">-2.0</td><td class="num">9/12</td><td class="num">2</td><td class="num">1</td><td class="num">4 次</td><td><span class="pill watch">L1</span></td></tr>
+        <tr><td class="name-cell">林一诺</td><td class="num">246</td><td class="num down">-8.5</td><td class="num">9/12</td><td class="num">2</td><td class="num">1</td><td class="num">3 次</td><td><span class="pill risk">L2</span></td></tr>
+      </tbody>
+    </table>
+    <div class="ledger-foot">
+      <span>总分满分 300 · 作业为本周按时完成 / 应完成</span>
+      <span>关注等级：L1 关注 · L2 预警 · L3 重点干预</span>
+    </div>
+  </section>
+
+  <section class="card next">
+    <div class="card-head">
+      <div>
+        <h2>下周建议</h2>
+        <p>基于本周数据生成，供教师参考</p>
+      </div>
+      <span class="chip ai">AI 建议</span>
+    </div>
+    <div class="next-grid">
+      <div class="next-item">
+        <span class="next-num">01</span>
+        <div>
+          <b>数学：两位数除法错题面批</b>
+          <p>利用课后 10 分钟，优先覆盖 4 名重点关注学生；其余学生同桌互讲。</p>
+        </div>
+      </div>
+      <div class="next-item">
+        <span class="next-num">02</span>
+        <div>
+          <b>作业：把缺交转成同桌互助</b>
+          <p>周五复盘一次完成情况，避免只提醒不跟进。</p>
+        </div>
+      </div>
+      <div class="next-item">
+        <span class="next-num">03</span>
+        <div>
+          <b>课堂：给沉默学生一个角色</b>
+          <p>下周参与面目标 90%，优先安排低门槛发言任务。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="report-foot">
+    <span><b>数据来源：</b>aprilio 本机记录 · 成绩 / 表现 / 作业 / 课堂 / 考勤</span>
+    <span>仅教师本人可见 · 建议结合日常观察使用</span>
+  </footer>
+</main>
+<a class="back-link" href="index.html">← 返回索引</a>
+</body>
+</html>
