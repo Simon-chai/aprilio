@@ -11,6 +11,7 @@
 | 样式 | Tailwind v4（`@tailwindcss/vite`，token 写在 `src/style.css` 的 `@theme` 里） |
 | 数据库 | SQLite（`tauri-plugin-sql`，启动时自动跑迁移） |
 | 图片 | 存在 `<appLocalDataDir>/photos/`，数据库只记文件名 |
+| Web 入口 | 同一份前端产物 + SQLite-WASM（sql.js）+ OPFS；账号 / AI 代理 / 云同步见 `server/` |
 
 ## 目录结构
 
@@ -53,6 +54,18 @@ src-tauri/
 ├── src/photos.rs          # photos_dir / import_photo / delete_photo_file
 ├── src/roster.rs          # 花名册/成绩单读取（CSV/TSV 文本 + xlsx/xls calamine 解码）
 └── src/lib.rs             # 插件与命令注册、SQLite 初始建表迁移（表结构一步到位）
+
+server/                    # 独立服务端（不进安装包）：账号 / AI 代理 / 云同步
+├── src/auth/              # 验证码、注册、登录、会话、可插拔邮件发送
+├── src/ai/                # 服务端持有密钥的 AI 代理
+├── src/sync/              # 云同步接口骨架
+└── src/db/                # SQLite（WAL）+ 版本化迁移
+
+src/lib/
+├── runtime.ts             # 三运行时判定（tauri / web / memory）
+├── auth/                  # 会话存储 + 账号接口客户端
+├── sync/                  # 云同步目标抽象与一键上传编排
+└── db/web-sqlite.ts       # Web 端 SQL 通道（sql.js + OPFS）
 ```
 
 ## 数据模型
@@ -110,15 +123,28 @@ npm run tauri:dev
 
 # 只看前端（浏览器打开 http://localhost:5180）
 npm run dev
+
+# Web 入口（浏览器内用 SQLite-WASM + OPFS 真正落盘，需先起 server/）
+npm run dev:web
 ```
 
-浏览器模式下 SQLite 不可用，会自动切到内存示例数据 —— 调样式时很方便。
+`npm run dev`（演示态）下 SQLite 不可用，会自动切到内存示例数据 —— 调样式时很方便。
+`dev:web` 是另一条链路：强制登录、数据落浏览器本地库，见 [docs/WEB_ENTRY.md](docs/WEB_ENTRY.md)。
+
+### 3.1 起服务端（可选，Web 入口需要）
+
+```bash
+cargo run --manifest-path server/Cargo.toml
+```
+
+账号、AI 代理与云同步的接口说明见 [server/README.md](server/README.md)。
 
 ### 4. 构建
 
 ```bash
 npm run tauri:build   # 打包安装包
-npm run build         # 只构建前端
+npm run build         # 只构建前端（dist/，不含 sql.js）
+npm run build:web     # 构建 Web 入口（dist-web/，含 SQLite-WASM）
 npm run typecheck     # 类型检查
 ```
 

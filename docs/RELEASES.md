@@ -85,3 +85,26 @@ OpenAI 兼容通道的响应处理放宽：网关在 200 成功体里把 `choice
   其他响应字节级不变。数据库、本机存储、导入导出格式、Agent 工具参数语义均未改动。
 - 实现与回归覆盖见 [AGENT_FRAMEWORK_EVALUATION.md](AGENT_FRAMEWORK_EVALUATION.md) §2.4。
 
+## v1.2.0 · 用户体系、Web 入口与云同步（开发中）
+
+计划版本号 `1.2.0`。相对 v1.1.0 的新增内容：
+
+- **账号体系（可选）**：邮箱 + 密码注册 / 登录 / 登出 / 重置，会话 30 天；服务端独立部署，
+  桌面端不登录也能完整使用（见 [WEB_ENTRY.md](WEB_ENTRY.md)、[server/README.md](../server/README.md)）
+- **Web 入口**：同一份前端产物可部署为网页版，**未登录只能看到登录页**；数据仍存本机
+  （SQLite-WASM + OPFS），与桌面端共用全部业务 SQL
+- **Web 端 AI**：浏览器不持有供应商密钥，统一经服务端代理
+- **云同步（预留接口 + 可用单向路径）**：设置中心「账号与云端」一键上传本机照片，
+  失败项入本地重试队列；双向增量同步后续补
+- **构建分离**：`npm run build:web` 产出 `dist-web/`；桌面构建把 sql.js 换成 stub，
+  `dist/` 不含 wasm（验证 `WASM_FILES=0`），安装包体积零增量
+
+兼容性：**无破坏性变更**。
+
+- 数据库：新增 v10 迁移，只加 `sync_queue` / `sync_state` 两张辅助表；既有 30 张表零改动，
+  前端 `SCHEMA_DDL` 同步补齐并由 `tests/schema-sync.test.ts` 对账；
+- 本机存储：新增键 `aprilio.auth.v1`（会话 token，可随时清除，不影响业务数据）；
+- 桌面端体验：免登录、离线、AI 直连本机 Rust 全部保持原样；新增 `/login`、`/account`
+  两个路由与设置中心一张卡片，不改变既有页面入口；
+- 新增依赖：`sql.js`（仅 Web 构建产物引用，桌面构建被 alias 到 0.13KB stub）。
+

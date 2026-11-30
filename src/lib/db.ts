@@ -13,6 +13,9 @@
  * 约定：多表写一律走 core 的 executeBatch（单次 execute 内联事务，
  * 见 docs/DATA_LAYER.md），新增业务域放 db/<域>.ts 并在下方登记转发。
  */
+// 注意：这里导出的是「真 Tauri 判定」（浏览器恒为 false），用于 UI 能力降级
+// （照片导入、Excel 解析、日志落盘等）；db/ 内部另有同名的「SQL 通道判定」，
+// 两者语义不同，见 docs/DATA_LAYER.md「三通道」。
 export { isTauri } from "./env";
 export { recycleRemainingDays } from "./db/shared";
 export { migrateLegacyCalendarMemos } from "./db/core";

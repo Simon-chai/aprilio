@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { ref } from "vue";
 import { isTauri } from "./env";
+import { currentToken } from "./auth/store";
+import { isWebBuild, serverBaseUrl } from "./runtime";
 
 /* ------------------------------------------------------------------ */
 /* 供应商预设                                                           */
@@ -312,6 +314,35 @@ export function loadAiConfig(): AiConfig {
  * 一次走通（Rust 侧任一环节失败都会返回错误说明）。浏览器演示态不联网。
  */
 export async function verifyAiConfig(config: AiConfig): Promise<void> {
+  // Web 入口：让服务端用自己的密钥 ping 一次，浏览器不接触密钥
+  if (isWebBuild()) {
+    const token = currentToken();
+    if (!token) throw new Error("登录已过期，请重新登录");
+    let response: Response;
+    try {
+      response = await fetch(`${serverBaseUrl()}/api/v1/ai/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          model: config.model.trim() || undefined,
+          messages: [{ role: "user", content: "ping" }],
+        }),
+      });
+    } catch {
+      throw new Error("无法连接 AI 服务，请检查网络");
+    }
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => null)) as
+        | { error?: { message?: string } }
+        | null;
+      throw new Error(payload?.error?.message ?? "AI 服务暂时不可用");
+    }
+    return;
+  }
+
   if (!isTauri()) throw new Error("浏览器演示态不联网，无法校验。");
   await invoke<{ content: string }>("ai_chat", {
     params: {
@@ -341,6 +372,8 @@ export async function saveAiProfileVerified(
 
 /** 已选模型且（不需要密钥或已填密钥） */
 export function isAiConfigured(config: AiConfig): boolean {
+  // Web 入口：模型与密钥由服务端托管，浏览器侧不判断「是否填了 key」
+  if (isWebBuild()) return true;
   const provider = aiProviderById(config.provider);
   if (!provider) return false;
   if (!config.model.trim()) return false;
@@ -364,6 +397,27 @@ export interface AiModelOption {
 export async function listAiModels(
   config: Pick<AiConfig, "provider" | "apiKey" | "baseUrl">
 ): Promise<AiModelOption[]> {
+  // Web 入口：模型列表由服务端代拉（同样不接触密钥）
+  if (isWebBuild()) {
+    const token = currentToken();
+    if (!token) throw new Error("登录已过期，请重新登录");
+    let response: Response;
+    try {
+      response = await fetch(`${serverBaseUrl()}/api/v1/ai/models`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      throw new Error("无法连接 AI 服务，请检查网络");
+    }
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => null)) as
+        | { error?: { message?: string } }
+        | null;
+      throw new Error(payload?.error?.message ?? "模型列表拉取失败");
+    }
+    return (await response.json()) as AiModelOption[];
+  }
+
   if (!isTauri()) throw new Error("浏览器演示态不联网，请在桌面端拉取。");
   return invoke<AiModelOption[]>("ai_list_models", {
     params: {

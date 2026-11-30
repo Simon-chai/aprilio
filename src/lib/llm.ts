@@ -7,6 +7,8 @@
  */
 import { invoke, Channel } from "@tauri-apps/api/core";
 import type { AiConfig } from "./ai";
+import { currentToken } from "./auth/store";
+import { serverBaseUrl } from "./runtime";
 
 /** 传给 LLM 的工具声明（JSON Schema 形式，可序列化后透传给 Rust/rig-core） */
 export interface ToolDefinition {
@@ -111,6 +113,79 @@ export function tauriLlm(): AgentLlm {
           ),
         },
       });
+
+      return {
+        content: result.content,
+        toolCalls: (result.tool_calls ?? []).map((c) => ({
+          id: c.id,
+          name: c.name,
+          arguments: c.arguments ?? {},
+        })),
+      };
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Web 端传输：经服务端代理                                            */
+/* ------------------------------------------------------------------ */
+
+interface ServerChatResult {
+  content: string;
+  tool_calls?: { id: string; name: string; arguments?: Record<string, unknown> }[];
+}
+
+/**
+ * Web 端传输 —— 浏览器不持有任何供应商密钥，请求由服务端转发。
+ *
+ * 服务端本期是整段返回（没有 SSE），因此 `onDelta` 在拿到结果后整段回调一次，
+ * 保持与桌面端相同的「增量事件路径」，界面流式组件无需分支。
+ */
+export function serverLlm(): AgentLlm {
+  return {
+    async chat({ system, messages, tools, config, onDelta }): Promise<LlmResponse> {
+      const token = currentToken();
+      if (!token) {
+        throw new Error("登录已过期，请重新登录");
+      }
+
+      let response: Response;
+      try {
+        response = await fetch(`${serverBaseUrl()}/api/v1/ai/chat`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            model: config.model.trim() || undefined,
+            temperature: config.temperature,
+            system_prompt: system,
+            messages: messages.map((m) =>
+              m.role === "assistant"
+                ? { role: m.role, content: m.content, toolCalls: m.toolCalls ?? [] }
+                : m
+            ),
+            tools: tools.map((t) => ({
+              name: t.name,
+              description: t.description,
+              schema: t.parameters,
+            })),
+          }),
+        });
+      } catch {
+        throw new Error("无法连接 AI 服务，请检查网络");
+      }
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        throw new Error(payload?.error?.message ?? "AI 服务暂时不可用");
+      }
+
+      const result = (await response.json()) as ServerChatResult;
+      if (onDelta && result.content) onDelta(result.content);
 
       return {
         content: result.content,

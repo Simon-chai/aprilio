@@ -547,6 +547,34 @@ fn migrations() -> Vec<Migration> {
       );
     "#,
     kind: MigrationKind::Up,
+  },
+  Migration {
+    version: 10,
+    description: "add_sync_tables",
+    // 云同步（可选增强）：本地待上传队列 + 同步游标状态。
+    // 业务数据仍以本机为准，这两张表只记录「哪些文件待上传 / 上次同步到哪」，
+    // 不参与任何业务查询，清空也不影响档案。
+    sql: r#"
+      CREATE TABLE IF NOT EXISTS sync_queue (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        op         TEXT NOT NULL,
+        rel_path   TEXT NOT NULL,
+        sha256     TEXT,
+        byte_size  INTEGER,
+        attempts   INTEGER NOT NULL DEFAULT 0,
+        last_error TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_sync_queue_pending ON sync_queue(created_at);
+
+      CREATE TABLE IF NOT EXISTS sync_state (
+        key        TEXT PRIMARY KEY,
+        value      TEXT NOT NULL,
+        updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+      );
+    "#,
+    kind: MigrationKind::Up,
   }]
 }
 

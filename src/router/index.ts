@@ -1,5 +1,9 @@
 import { createRouter, createWebHashHistory } from "vue-router";
+import { isLoggedIn } from "../lib/auth/store";
+import { requiresLogin } from "../lib/runtime";
+import AccountView from "../views/AccountView.vue";
 import HomeView from "../views/HomeView.vue";
+import LoginView from "../views/LoginView.vue";
 import ClassesView from "../views/ClassesView.vue";
 import ClassDetailView from "../views/ClassDetailView.vue";
 import PhotosView from "../views/PhotosView.vue";
@@ -16,6 +20,8 @@ import PromptsView from "../views/PromptsView.vue";
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
+    // Web 入口的唯一公开路由：未登录时所有页面都重定向到这里
+    { path: "/login", name: "login", component: LoginView },
     // 首页 = 教师个性展示 + 唯一业务入口，全宽无侧边栏
     { path: "/", redirect: "/home" },
     { path: "/home", name: "home", component: HomeView },
@@ -41,7 +47,30 @@ export const router = createRouter({
     // 提示词管理：按分组统一调整各 AI 功能的系统提示词
     { path: "/prompts", name: "prompts", component: PromptsView },
     { path: "/settings", name: "settings", component: SettingsView },
+    // 账号与云端：可选登录 + 一键上传（桌面端不登录也能正常使用）
+    { path: "/account", name: "account", component: AccountView },
     // 设置中心：配置类页面的枢纽（方案 B 双世界），侧栏在教学世界只留此一个配置入口
     { path: "/settings-center", name: "settings-center", component: SettingsHubView },
   ],
+});
+
+/**
+ * Web 入口门禁：只有正式 Web 构建才要求登录。
+ * 桌面安装包与浏览器演示态（npm run dev）保持原有免登录体验。
+ */
+router.beforeEach((to) => {
+  if (!requiresLogin()) {
+    // 桌面端/演示态不强制登录，但允许主动进登录页（登录后才有一键上传）
+    return true;
+  }
+
+  if (to.name === "login") {
+    return isLoggedIn.value ? { name: "home" } : true;
+  }
+
+  if (!isLoggedIn.value) {
+    return { name: "login", query: { redirect: to.fullPath } };
+  }
+
+  return true;
 });

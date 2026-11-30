@@ -10,6 +10,9 @@ v1.1 起数据层按业务域拆分：原 5200+ 行的巨型 `db.ts` 变成**门
 | --- | --- |
 | `db/core.ts` | 单例连接（getDb）/ 前端表结构契约 SCHEMA_DDL（与 Rust 迁移对账）/ 幂等建表 / `executeBatch` 事务原语 / 私有语义的 isTauri |
 | `db/memory-store.ts` | 浏览器演示态与单测的内存兜底库（17 个集合 + 种子数据）；`mem()` 取用、`resetMemoryStore()` 重置 |
+| `db/web-sqlite.ts` | Web 端 SQL 通道（sql.js + OPFS 快照）；实现 execute / select 两个原语 |
+| `db/sql-split.ts` | 多语句切分、`?` 占位符计数、绑定值归一（纯函数，Web 通道与单测共用） |
+| `db/sync.ts` | 云同步本地簿记（待上传队列 / 同步游标，v10 表） |
 | `db/shared.ts` | 域间共享小工具：本地时间戳、标签解析、照片快照、回收站期限、日期校验 |
 | `db/students.ts` | 学生查询 / 增删改 / 回收站快照构建 |
 | `db/recycle.ts` | 回收站列表 / 恢复 / 彻底删除 / 过期清理 / 学生快照回插 |
@@ -49,9 +52,18 @@ BEGIN/COMMIT 可能落在不同连接上，事务边界会失效**。因此：
   batchUpdateStudentClass / restoreRecycleItem / appendLessonEvent /
   revokeLessonEvent / upsertSeating。新增多表写照此办理，禁止逐条 execute 裸拼。
 
-### 双通道
+### 三通道
 
-每个域函数内部 `isTauri()` 二分：SQLite 走 SQL、内存态走 MemoryStore。
-两通道的等价性靠 tests/ 下按域的 db 测试（走内存通道）+ schema-sync 测试
-（文本对账 SCHEMA_DDL ↔ src-tauri/src/lib.rs 迁移）兜底；SQLite 真通道目前
-没有自动化集成测试，改动 SQL 时需在桌面端手工回归。
+`db/core.ts` 里的 `isTauri()` 语义已收窄为**「是否存在 SQL 通道」**（历史命名保留），
+每个域函数内部仍然是一处二分，但通道有三条：
+
+| 运行时 | SQL 实现 | 说明 |
+| --- | --- | --- |
+| `tauri` | tauri-plugin-sql | 本机 SQLite（现状不变） |
+| `web` | `db/web-sqlite.ts`（sql.js + OPFS） | 正式 Web 入口；同一套业务 SQL，`db/sql-split.ts` 负责多语句与扁平参数 |
+| `memory` | `db/memory-store.ts` | 浏览器演示态与单测 |
+
+因此 16 个域模块**不需要**为 Web 端单独写一份实现。等价性靠 tests/ 下按域的 db
+测试（走内存通道）+ schema-sync 测试（文本对账 SCHEMA_DDL ↔ src-tauri/src/lib.rs 迁移）
+兜底；SQLite 真通道目前没有自动化集成测试，改动 SQL 时需在桌面端手工回归。
+Web 通道的额外限制：多标签页会互相覆盖 OPFS 快照，只支持单标签页。

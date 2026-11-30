@@ -7,18 +7,27 @@
  * 等价性靠 tests/schema-sync.test.ts 与按域 db 测试兜底。
  */
 import Database from "@tauri-apps/plugin-sql";
+import { getRuntime } from "../runtime";
+import type { SqlDatabase } from "./web-sqlite";
 
 /**
- * db 内部通道切换用：读真实运行环境（不给 mock 入口），
- * 单测里恒为 false ⇒ 全部走内存库；SQLite 通道等价性靠 schema-sync 与按域 db 测试兜底。
+ * db 内部通道判定（历史命名保留，语义已收窄为「是否存在 SQL 通道」）：
+ * - Tauri 桌面 → 本机 SQLite（tauri-plugin-sql）
+ * - 正式 Web 构建 → SQLite-WASM + OPFS（db/web-sqlite.ts）
+ * - 演示态 / 单测（memory）→ 内存库
+ *
+ * 这样 16 个域模块里的 `if (!isTauri()) ... mem()` 一行都不用改，
+ * Web 端自动走与桌面端同一套业务 SQL。
  */
-export const isTauri = (): boolean =>
-  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+export const isTauri = (): boolean => getRuntime() !== "memory";
+
+/** 语义更准确的别名，新代码优先使用 */
+export const hasSqlChannel = isTauri;
 
 
 const DB_URL = "sqlite:aprilio.db";
 
-let dbPromise: Promise<Database> | null = null;
+let dbPromise: Promise<SqlDatabase> | null = null;
 
 /**
  * 前端持有的表结构契约（与 src-tauri/src/lib.rs 迁移保持同构，tests/schema-sync.test.ts 对账）。
@@ -304,6 +313,24 @@ const SCHEMA_DDL: string[] = [
     sort_order      INTEGER NOT NULL DEFAULT 0,
     created_at      TEXT NOT NULL
   )`,
+  // 云同步（v10）：本机待上传队列 + 同步游标。业务数据仍以本机为准，
+  // 这两张表只服务「用户主动上传」这一条路径。
+  `CREATE TABLE IF NOT EXISTS sync_queue (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    op         TEXT NOT NULL,
+    rel_path   TEXT NOT NULL,
+    sha256     TEXT,
+    byte_size  INTEGER,
+    attempts   INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_sync_queue_pending ON sync_queue(created_at)`,
+  `CREATE TABLE IF NOT EXISTS sync_state (
+    key        TEXT PRIMARY KEY,
+    value      TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  )`,
 ];
 
 /**
@@ -311,7 +338,7 @@ const SCHEMA_DDL: string[] = [
  * 迁移已在 v4 SQL 里做过；这里兜底「迁移历史混乱、v4 被跳过但 ensureSchema 已建新表」
  * 的调试库：能查到旧表就把数据搬过去再删旧表，查不到（正常路径）就静默跳过。
  */
-export async function migrateLegacyCalendarMemos(db: Database): Promise<void> {
+export async function migrateLegacyCalendarMemos(db: SqlDatabase): Promise<void> {
   let legacy: { class_name: string; memo_date: string; content: string; done: number }[];
   try {
     legacy = await db.select(
@@ -329,7 +356,7 @@ export async function migrateLegacyCalendarMemos(db: Database): Promise<void> {
   await db.execute("DROP TABLE calendar_memos");
 }
 
-async function ensureSchema(db: Database): Promise<void> {
+async function ensureSchema(db: SqlDatabase): Promise<void> {
   for (const sql of SCHEMA_DDL) {
     await db.execute(sql);
   }
@@ -384,13 +411,22 @@ async function ensureSchema(db: Database): Promise<void> {
   await migrateLegacyCalendarMemos(db);
 }
 
-export function getDb(): Promise<Database> {
+export function getDb(): Promise<SqlDatabase> {
   if (!dbPromise) {
-    dbPromise = (async () => {
+    dbPromise = (async (): Promise<SqlDatabase> => {
+      // Web 入口：sql.js + OPFS，业务 SQL 与桌面端完全一致
+      if (getRuntime() === "web") {
+        const { createWebDatabase } = await import("./web-sqlite");
+        const webDb = await createWebDatabase();
+        await ensureSchema(webDb);
+        return webDb;
+      }
+
+      // 桌面端：本机 SQLite（保留原有「迁移校验失败后重试」兜底）
       try {
         const db = await Database.load(DB_URL);
-        await ensureSchema(db);
-        return db;
+        await ensureSchema(db as unknown as SqlDatabase);
+        return db as unknown as SqlDatabase;
       } catch (firstError) {
         // tauri-plugin-sql 的迁移列表是一次性消费（load 内部 remove）：
         // 首次 load 若因迁移校验失败被拒（如历史库 checksum 与源码不一致），
@@ -401,8 +437,8 @@ export function getDb(): Promise<Database> {
           firstError instanceof Error ? firstError.message : firstError,
         );
         const db = await Database.load(DB_URL);
-        await ensureSchema(db);
-        return db;
+        await ensureSchema(db as unknown as SqlDatabase);
+        return db as unknown as SqlDatabase;
       }
     })().catch((e: unknown) => {
       dbPromise = null;
@@ -421,7 +457,12 @@ export function getDb(): Promise<Database> {
  * 语句序列里引用其他语句新插入行的 id 时，用
  * `(SELECT id FROM <表> WHERE rowid = last_insert_rowid())` 内联回填。
  */
-export async function executeBatch(db: Database, statements: string[], params: unknown[]): Promise<void> {
+export async function executeBatch(
+  db: SqlDatabase,
+  statements: string[],
+  params: unknown[]
+): Promise<void> {
+  // Web 通道（sql.js）由 web-sqlite 的语句切分器执行同一段多语句 SQL
   await db.execute(`BEGIN IMMEDIATE;\n${statements.join(";\n")};\nCOMMIT;`, params);
 }
 

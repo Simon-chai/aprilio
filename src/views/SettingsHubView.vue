@@ -31,6 +31,13 @@ const entries = [
     title: "数据与设置",
     desc: "AI 模型方案、必应壁纸、运行环境与数据清空等本机设置。",
   },
+  {
+    key: "account",
+    to: { name: "account" },
+    icon: "person",
+    title: "账号与云端",
+    desc: "登录后可把本机文件一键备份到云端；不登录不影响任何本地功能。",
+  },
 ] as const;
 </script>
 
